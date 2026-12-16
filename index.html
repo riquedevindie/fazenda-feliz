@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <link rel="icon" href="data:,">
+  <title>Fazenda Feliz — Jogo 3D de Fazenda</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: linear-gradient(#9fd3ef, #6fb24a 55%, #4f8a33); }
+    #carregando { position: fixed; inset: 0; z-index: 99; display: grid; place-items: center; align-content: center; gap: 18px;
+      background: radial-gradient(circle at 50% 35%, #cfeeff, #7fbf55 60%, #4a7f2c); transition: opacity .6s ease; font-family: Georgia, serif; }
+    #carregando h1 { margin: 0; font: 700 44px/1 Georgia, serif; color: #ffd56b; text-shadow: 0 4px 0 #6b3d12, 0 10px 24px #0007; }
+    #carregando p { margin: 0; font: 600 15px system-ui, sans-serif; color: #fff8e4; letter-spacing: .04em; }
+    #carregando i { width: 46px; height: 46px; border-radius: 50%; border: 5px solid #ffffff55; border-top-color: #ffd56b; animation: giro 0.9s linear infinite; }
+    #carregando.saindo { opacity: 0; pointer-events: none; }
+    @keyframes giro { to { transform: rotate(360deg); } }
+  </style>
+  <script type="module" crossorigin src="/fazenda-feliz/assets/index-B5rYooRA.js"></script>
+  <link rel="stylesheet" crossorigin href="/fazenda-feliz/assets/index-BnWHz3Ab.css">
+</head>
+<body>
+<div id="carregando" aria-live="polite"><h1>Fazenda Feliz</h1><i></i><p>Preparando a fazenda…</p></div>
+<canvas id="cena" aria-label="Fazenda 3D — arraste para girar a câmera"></canvas>
+<div id="erro" class="oculto" role="alert"></div>
+
+<div id="inicio">
+  <div class="capa">
+    <h1 aria-label="Fazenda Feliz"><span>Fazenda</span> <strong>Feliz</strong><i data-arte="muda"></i></h1>
+    <button id="comecar" class="primario"><i data-arte="jogar"></i><span id="jogar-texto">Jogar</span></button>
+    <p id="resumo-save" class="oculto"></p>
+  </div>
+</div>
+
+<div id="controles" class="oculto">
+  <header class="hud-topo">
+    <!-- Topo Esquerdo: Nível/XP + Energia integrada + Moedas -->
+    <div class="topo-esquerda">
+      <div class="perfil-flutuante">
+        <div class="avatar-fazendeiro" aria-hidden="true"></div>
+        <div class="perfil-dados">
+          <div class="perfil-linha">
+            <b id="nivel-texto"></b>
+            <span id="pontos"></span>
+          </div>
+          <progress id="progresso" aria-label="Vendas para o próximo nível"></progress>
+          <div class="energia-linha" title="Energia do Fazendeiro (recupere tomando café, comendo ou dormindo)">
+            <span class="energia-icone">⚡</span>
+            <div class="energia-trilho"><i id="energia-barra" style="width:100%"></i></div>
+            <span id="energia-valor">100%</span>
+          </div>
+        </div>
+      </div>
+      <div class="saldo-flutuante" aria-label="Moedas">
+        <i data-arte="moeda" aria-hidden="true"></i>
+        <span id="moedas"></span>
+        <div id="pops"></div>
+      </div>
+    </div>
+
+    <!-- Topo Direito: Data/Hora/Clima + Minimapa Circular + Menu -->
+    <div class="topo-direita">
+      <button id="caderno" class="tempo-flutuante" title="Caderno da fazenda (C)" aria-label="Abrir caderno da fazenda">
+        <i id="icone-clima" data-arte="clima_sol" aria-hidden="true"></i>
+        <span id="relogio"></span>
+      </button>
+
+      <div class="minimapa-wrap">
+        <canvas id="minimapa" class="minimapa" aria-hidden="true"></canvas>
+      </div>
+      <button id="abrir-menu" class="hud-btn-icon" aria-label="Abrir menu" title="Menu">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+          <path d="M4 7h16M4 12h16M4 17h16"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Avisos centrais -->
+  <div id="avisos">
+    <span id="prontas" class="oculto"></span>
+    <div id="toast" class="oculto" role="status"></div>
+  </div>
+
+  <!-- Caixa de Diálogo de Personagem (RPG / Fazenda) -->
+  <div id="caixa-dialogo" class="dialogo-npc oculto" role="region" aria-live="polite">
+    <div id="dialogo-retrato" class="dialogo-retrato"></div>
+    <div class="dialogo-corpo">
+      <div class="dialogo-cabecalho">
+        <b id="dialogo-nome">Bia</b>
+        <span id="dialogo-cargo">Armazém Semente</span>
+      </div>
+      <p id="dialogo-texto"></p>
+    </div>
+  </div>
+
+  <!-- Rodapé: Toolbar compacta + Companheiro -->
+  <div class="rodape-fazenda">
+    <nav class="ferramentas" aria-label="Atalhos da fazenda">
+      <div id="estoques"></div>
+      <div class="divisor-toolbar" aria-hidden="true"></div>
+      <div class="utilitarios">
+        <button id="plantar-rapido" title="Escolher sementes (P)" aria-label="Escolher sementes" data-arte="muda"></button>
+        <button id="livro-rapido" title="Caderno (C)" aria-label="Abrir caderno" data-arte="livro"></button>
+        <button id="som" title="Som" aria-label="Desligar som"></button>
+        <button id="mochila" title="Mochila" aria-label="Ver mochila" aria-expanded="false" aria-controls="inventario">
+          <i data-arte="cesta"></i>
+          <span id="quantidade"></span>
+        </button>
+      </div>
+    </nav>
+    <button id="patinha" aria-label="Mimi e Bores" title="Mimi e Bores">
+      <span class="retrato-mimi-btn"><i class="mimi-idle"></i></span>
+    </button>
+  </div>
+
+  <!-- Mochila -->
+  <section id="inventario" class="papel oculto" aria-label="Mochila">
+    <div class="menu-topo">
+      <h2>Mochila</h2>
+      <button id="fechar-cesta" class="fechar" aria-label="Fechar mochila" data-arte="fechar"></button>
+    </div>
+    <nav id="inv-abas" role="tablist" aria-label="Categorias"></nav>
+    <div id="produtos"></div>
+    <p id="valor-cesta"></p>
+  </section>
+
+  <!-- Controles móveis / Pesca / Ação Contextual -->
+  <div id="joystick" role="button" aria-label="Joystick para andar"><div id="joystick-botao"></div></div>
+  <div id="pescaria" class="oculto" role="status"></div>
+  <button id="btn-camera" class="oculto" aria-label="Mudar a câmera (V)">Câmera (V)</button>
+  <button id="acao" class="acao-contextual" aria-label="Ação">
+    <span class="acao-icone-wrap"><i id="acao-icone"></i></span>
+    <span><b id="acao-rotulo"></b><small id="acao-sub"></small></span>
+    <kbd>E</kbd>
+  </button>
+</div>
+
+<dialog id="painel" class="papel" aria-labelledby="painel-titulo">
+  <div class="menu-topo">
+    <h2 id="painel-titulo"></h2>
+    <button class="fechar" id="voltar" aria-label="Fechar painel" data-arte="fechar"></button>
+  </div>
+  <div id="conteudo"></div>
+</dialog>
+
+<div id="transicao"></div>
+
+<dialog id="menu-veu" class="papel" aria-labelledby="titulo-menu">
+  <div class="menu-topo">
+    <h2 id="titulo-menu">Minha fazenda</h2>
+    <button id="fechar-menu" class="fechar" aria-label="Fechar menu" data-arte="fechar"></button>
+  </div>
+  <div id="menu-stats"></div>
+  <p class="dica">Toque num canteiro ou use <b>P</b> para escolher o cultivo. Consulte o caderno no relógio (<b>C</b>). Regue para acelerar o crescimento e venda no mercado.</p>
+  <div class="menu-acoes-lista">
+    <button class="menu-botao" id="menu-camera" onclick="document.getElementById('btn-camera')?.click()">Alternar câmera (V)</button>
+    <button class="menu-botao" id="menu-som"></button>
+    <button class="perigo" id="recomecar">Recomeçar a fazenda</button>
+  </div>
+  <div id="confirmar-reset" class="oculto">
+    <p>Apagar tudo e começar do zero?</p>
+    <div class="reset-botoes">
+      <button id="cancelar-reset" class="menu-botao">Cancelar</button>
+      <button id="apagar-tudo" class="perigo">Apagar tudo</button>
+    </div>
+  </div>
+</dialog>
+
+</body>
+</html>
