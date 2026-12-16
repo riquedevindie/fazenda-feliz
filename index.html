@@ -4,7 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light">
-  <link rel="icon" href="data:,">
+  <meta name="theme-color" content="#294529">
+  <link rel="manifest" href="/fazenda-feliz/manifest.webmanifest">
+  <link rel="icon" href="/fazenda-feliz/icons/fazenda.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/fazenda-feliz/icons/apple-touch.png">
   <title>Fazenda Feliz — Jogo 3D de Fazenda</title>
   <style>
     html, body { margin: 0; height: 100%; background: linear-gradient(#9fd3ef, #6fb24a 55%, #4f8a33); }
@@ -16,18 +19,22 @@
     #carregando.saindo { opacity: 0; pointer-events: none; }
     @keyframes giro { to { transform: rotate(360deg); } }
   </style>
-  <script type="module" crossorigin src="/fazenda-feliz/assets/index-B5rYooRA.js"></script>
-  <link rel="stylesheet" crossorigin href="/fazenda-feliz/assets/index-BnWHz3Ab.css">
+  <script type="module" crossorigin src="/fazenda-feliz/assets/index-BWUad7Jc.js"></script>
 </head>
 <body>
-<div id="carregando" aria-live="polite"><h1>Fazenda Feliz</h1><i></i><p>Preparando a fazenda…</p></div>
+<div id="carregando" aria-live="polite"><h1>Fazenda Feliz</h1><i aria-hidden="true"></i><p id="carregando-texto">Carregando o jogo…</p><progress id="carregando-progresso" max="3" value="0" aria-label="Etapas do carregamento"></progress></div>
 <canvas id="cena" aria-label="Fazenda 3D — arraste para girar a câmera"></canvas>
 <div id="erro" class="oculto" role="alert"></div>
 
 <div id="inicio">
   <div class="capa">
     <h1 aria-label="Fazenda Feliz"><span>Fazenda</span> <strong>Feliz</strong><i data-arte="muda"></i></h1>
-    <button id="comecar" class="primario"><i data-arte="jogar"></i><span id="jogar-texto">Jogar</span></button>
+    <button id="comecar" disabled class="primario"><i data-arte="jogar"></i><span id="jogar-texto">Jogar</span></button>
+    <div class="pwa-acoes">
+      <button id="pwa-instalar" class="menu-botao oculto">Instalar jogo</button>
+      <button id="pwa-tela-inicio" class="menu-botao oculto">Tela cheia</button>
+    </div>
+    <p id="pwa-ios" class="oculto">No Safari, toque em Compartilhar → Adicionar à Tela de Início.</p>
     <p id="resumo-save" class="oculto"></p>
   </div>
 </div>
@@ -83,14 +90,14 @@
   </div>
 
   <!-- Caixa de Diálogo de Personagem (RPG / Fazenda) -->
-  <div id="caixa-dialogo" class="dialogo-npc oculto" role="region" aria-live="polite">
+  <div id="caixa-dialogo" class="dialogo-npc oculto" role="region" aria-labelledby="dialogo-nome" tabindex="-1">
     <div id="dialogo-retrato" class="dialogo-retrato"></div>
     <div class="dialogo-corpo">
       <div class="dialogo-cabecalho">
         <b id="dialogo-nome">Bia</b>
         <span id="dialogo-cargo">Armazém Semente</span>
       </div>
-      <p id="dialogo-texto"></p>
+      <p id="dialogo-texto" tabindex="0"></p><span id="dialogo-anuncio" class="so-leitor" role="status"></span><button id="dialogo-continuar" type="button">Toque para continuar</button>
     </div>
   </div>
 
@@ -156,6 +163,14 @@
   <div class="menu-acoes-lista">
     <button class="menu-botao" id="menu-camera" onclick="document.getElementById('btn-camera')?.click()">Alternar câmera (V)</button>
     <button class="menu-botao" id="menu-som"></button>
+    <label for="qualidade-grafica">Qualidade gráfica</label>
+    <select id="qualidade-grafica"><option value="auto">Automático</option><option value="baixo">Baixo</option><option value="medio">Médio</option><option value="alto">Alto</option></select>
+    <button id="pwa-atualizar-menu" class="menu-botao oculto">Atualizar jogo</button>
+    <button id="pwa-tela-menu" class="menu-botao oculto">Tela cheia</button>
+    <button id="tentar-modelos" class="menu-botao oculto">Tentar carregar modelos 3D</button>
+    <button id="exportar-save" class="menu-botao">Exportar progresso</button>
+    <button id="importar-save" class="menu-botao">Importar progresso</button>
+    <input id="arquivo-save" type="file" accept=".json,application/json" hidden>
     <button class="perigo" id="recomecar">Recomeçar a fazenda</button>
   </div>
   <div id="confirmar-reset" class="oculto">
@@ -167,5 +182,11 @@
   </div>
 </dialog>
 
+<aside id="pwa-aviso" class="oculto" aria-label="Atualização do jogo">
+  <p id="pwa-status" role="status"></p>
+  <button id="pwa-atualizar" class="menu-botao oculto">Atualizar jogo</button>
+  <button id="pwa-depois" class="menu-botao" aria-label="Fechar aviso">✕</button>
+</aside>
+<noscript>Ative o JavaScript para jogar Fazenda Feliz.</noscript>
 </body>
 </html>
