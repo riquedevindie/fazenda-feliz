@@ -19,7 +19,7 @@
     #carregando.saindo { opacity: 0; pointer-events: none; }
     @keyframes giro { to { transform: rotate(360deg); } }
   </style>
-  <script type="module" crossorigin src="/fazenda-feliz/assets/index-BWUad7Jc.js"></script>
+  <script type="module" crossorigin src="/fazenda-feliz/assets/index-Chc9WO9S.js"></script>
 </head>
 <body>
 <div id="carregando" aria-live="polite"><h1>Fazenda Feliz</h1><i aria-hidden="true"></i><p id="carregando-texto">Carregando o jogo…</p><progress id="carregando-progresso" max="3" value="0" aria-label="Etapas do carregamento"></progress></div>
@@ -87,6 +87,10 @@
   <div id="avisos">
     <span id="prontas" class="oculto"></span>
     <div id="toast" class="oculto" role="status"></div>
+    <div id="aviso-missao" class="oculto" role="status" aria-live="polite" aria-atomic="true">
+      <span class="missao-selo" aria-hidden="true">✓</span>
+      <div class="missao-textos"><strong>Missão concluída!</strong><b id="aviso-missao-nome"></b><small id="aviso-missao-recompensa"></small></div>
+    </div>
   </div>
 
   <!-- Caixa de Diálogo de Personagem (RPG / Fazenda) -->
@@ -162,7 +166,10 @@
   <p class="dica">Toque num canteiro ou use <b>P</b> para escolher o cultivo. Consulte o caderno no relógio (<b>C</b>). Regue para acelerar o crescimento e venda no mercado.</p>
   <div class="menu-acoes-lista">
     <button class="menu-botao" id="menu-camera" onclick="document.getElementById('btn-camera')?.click()">Alternar câmera (V)</button>
+    <button class="menu-botao" id="editar-perfil">Meu perfil e personagem</button>
     <button class="menu-botao" id="menu-som"></button>
+    <label for="volume-balada">Volume da Balada K-Pop</label>
+    <input type="range" id="volume-balada" min="0" max="100" step="5" aria-label="Volume da música da balada">
     <label for="qualidade-grafica">Qualidade gráfica</label>
     <select id="qualidade-grafica"><option value="auto">Automático</option><option value="baixo">Baixo</option><option value="medio">Médio</option><option value="alto">Alto</option></select>
     <button id="pwa-atualizar-menu" class="menu-botao oculto">Atualizar jogo</button>
@@ -180,6 +187,35 @@
       <button id="apagar-tudo" class="perigo">Apagar tudo</button>
     </div>
   </div>
+</dialog>
+
+<dialog id="perfil-veu" class="papel" aria-labelledby="perfil-titulo">
+  <div class="menu-topo"><h2 id="perfil-titulo">Meu personagem</h2><button class="fechar" id="perfil-cancelar" aria-label="Cancelar">×</button></div>
+  <form id="perfil-form" class="perfil-form">
+    <p>Escolha seu nome e estilo. Os moradores vão conhecer você pelo nome!</p>
+    <label>Nome <input id="perfil-nome" maxlength="24" required autocomplete="off" placeholder="Ex.: Riquefla"></label>
+    <label>Personagem <select id="perfil-avatar"><option value="menino">Menino</option><option value="menina">Menina</option></select></label>
+    <label>Estilo <select id="perfil-estilo"><option value="manter">Manter roupa atual</option><option value="rural">Fazendeiro</option><option value="casual">Casual</option><option value="rock">Rock / rockeira</option><option value="funk">Funkeiro / funkeira</option><option value="emo">Emo Dark</option></select></label>
+    <label>Cabelo <select id="perfil-cabelo"><option value="curto">Curto</option><option value="comprido">Comprido</option><option value="moicano">Moicano</option><option value="careca">Careca</option><option value="chanel">Chanel</option><option value="rabo">Rabo de cavalo</option></select></label>
+    <label>Cor do cabelo <input type="color" id="perfil-cor"></label>
+    <label>Chapéu <select id="perfil-chapeu"><option value="manter">Manter atual</option><option value="nenhum">Sem chapéu</option><option value="palha">Chapéu de palha</option><option value="gorro_emo">Gorro Emo</option><option value="bone_funk">Boné Funk</option></select></label>
+    <label>Cor da camisa <input type="color" id="perfil-camisa"></label>
+    <label>Cor da roupa <input type="color" id="perfil-roupa"></label>
+    <label>Cor do calçado <input type="color" id="perfil-bota"></label>
+    <label class="perfil-check"><input type="checkbox" id="perfil-brinco"> Brinco</label>
+    <label class="perfil-check"><input type="checkbox" id="perfil-oculos"> Óculos</label>
+    <label class="perfil-check"><input type="checkbox" id="perfil-tatuagem"> Tatuagem discreta</label>
+    <section class="perfil-vip" aria-labelledby="vip-titulo">
+      <div class="perfil-vip-topo"><strong id="vip-titulo">Clube Fazenda Feliz</strong><span id="perfil-vip-selo" class="vip-selo oculto">VIP</span></div>
+      <p>Emo Dark e Funk: 700 moedas cada ou grátis com VIP. Novos benefícios poderão ser incluídos.</p>
+      <div id="vip-ativacao">
+        <label for="perfil-vip-codigo">Código VIP <input id="perfil-vip-codigo" type="text" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Digite seu código"></label>
+        <button id="perfil-vip-ativar" type="button" class="vip-ativar">Ativar VIP</button>
+      </div>
+      <small id="perfil-vip-status" role="status" aria-live="polite"></small>
+    </section>
+    <button class="primario" type="submit">Salvar personagem</button>
+  </form>
 </dialog>
 
 <aside id="pwa-aviso" class="oculto" aria-label="Atualização do jogo">
