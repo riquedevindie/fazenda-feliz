@@ -5,45 +5,80 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#294529">
+  <link rel="preload" href="/fazenda-feliz/marca/logo.webp" as="image">
   <link rel="manifest" href="/fazenda-feliz/manifest.webmanifest">
-  <link rel="icon" href="/fazenda-feliz/icons/fazenda.svg" type="image/svg+xml">
+  <link rel="icon" href="/fazenda-feliz/icons/fazenda-192.png" type="image/png">
   <link rel="apple-touch-icon" href="/fazenda-feliz/icons/apple-touch.png">
   <title>Fazenda Feliz — Jogo 3D de Fazenda</title>
   <style>
-    html, body { margin: 0; height: 100%; background: linear-gradient(#9fd3ef, #6fb24a 55%, #4f8a33); }
-    #carregando { position: fixed; inset: 0; z-index: 99; display: grid; place-items: center; align-content: center; gap: 18px;
-      background: radial-gradient(circle at 50% 35%, #cfeeff, #7fbf55 60%, #4a7f2c); transition: opacity .6s ease; font-family: Georgia, serif; }
-    #carregando h1 { margin: 0; font: 700 44px/1 Georgia, serif; color: #ffd56b; text-shadow: 0 4px 0 #6b3d12, 0 10px 24px #0007; }
-    #carregando p { margin: 0; font: 600 15px system-ui, sans-serif; color: #fff8e4; letter-spacing: .04em; }
-    #carregando i { width: 46px; height: 46px; border-radius: 50%; border: 5px solid #ffffff55; border-top-color: #ffd56b; animation: giro 0.9s linear infinite; }
-    #carregando.saindo { opacity: 0; pointer-events: none; }
-    @keyframes giro { to { transform: rotate(360deg); } }
+    html,body { margin:0; width:100%; height:100%; overflow:hidden; background:#294529; }
+    #carregando { position:fixed; inset:0; z-index:99; display:flex; align-items:center; justify-content:center; overflow:hidden; padding:24px; background:radial-gradient(ellipse at 50% 30%,#839d56 0%,#405d32 48%,#233a28 100%); color:#fff6dc; font:600 15px system-ui,sans-serif; transition:opacity .45s ease; }
+    #carregando::before,#carregando::after { content:""; position:absolute; top:0; bottom:0; width:35%; background-size:cover; background-position:center; opacity:.56; pointer-events:none; }
+    #carregando::before { left:0; background-image:linear-gradient(90deg,transparent,#405d32 98%),url('/fazenda-feliz/marca/campo-esquerda.webp'); }
+    #carregando::after { right:0; background-image:linear-gradient(270deg,transparent,#405d32 98%),url('/fazenda-feliz/marca/campo-direita.webp'); }
+    #carregando .carregando-centro { position:relative;z-index:1; width:min(100%,440px); display:flex; flex-direction:column; align-items:center; gap:14px; text-align:center; }
+    #carregando img { width:min(88vw,390px,66vh); height:auto; filter:drop-shadow(0 8px 14px #17251d66); }
+    #carregando p { margin:0; font-weight:600; }
+    #carregando .carregando-legenda { font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:#e5d5ac; }
+    #carregando progress { appearance:none; -webkit-appearance:none; width:min(280px,76vw); height:12px; border:1px solid #e0ba72; border-radius:20px; overflow:hidden; background:#192d22; color:#e6b954; }
+    #carregando progress::-webkit-progress-bar { background:#192d22; }
+    #carregando progress::-webkit-progress-value { background:linear-gradient(90deg,#9dbf58,#f2c66d); border-radius:20px; transition:width .3s; }
+    #carregando progress::-moz-progress-bar { background:linear-gradient(90deg,#9dbf58,#f2c66d); border-radius:20px; }
+    #carregando i { width:22px;height:22px;border:2px solid #fff6dc40;border-top-color:#f5ce77;border-radius:50%;animation:giro 1s linear infinite; }
+    #carregando [hidden] { display:none!important; }
+    #carregando.saindo { opacity:0;pointer-events:none; }
+    #carregando:not(.saindo) ~ #inicio { visibility:hidden; }
+    #inicio { position:fixed;inset:0; }
+    @keyframes giro { to { transform:rotate(360deg); } }
+    @media(orientation:portrait){#carregando::before,#carregando::after{width:48%;opacity:.32}}
+    @media(max-height:460px) and (orientation:landscape){#carregando .carregando-centro{gap:7px}#carregando img{width:min(220px,60vh)}}
+    @media(prefers-reduced-motion:reduce){#carregando,#carregando progress::-webkit-progress-value{transition:none}#carregando i{animation:none}}
   </style>
-  <script type="module" crossorigin src="/fazenda-feliz/assets/index-Chc9WO9S.js"></script>
+  <script type="module" crossorigin src="/fazenda-feliz/assets/index-DTA0Hs89.js"></script>
 </head>
 <body>
-<div id="carregando" aria-live="polite"><h1>Fazenda Feliz</h1><i aria-hidden="true"></i><p id="carregando-texto">Carregando o jogo…</p><progress id="carregando-progresso" max="3" value="0" aria-label="Etapas do carregamento"></progress></div>
+<div id="carregando" aria-live="polite">
+  <div class="carregando-centro">
+    <img src="/fazenda-feliz/marca/logo.webp" alt="Fazenda Feliz" width="627" height="373">
+    <span class="carregando-legenda">Uma nova vida no campo</span>
+    <progress id="carregando-progresso" max="3" value="0" aria-label="Etapas do carregamento"></progress>
+    <p id="carregando-texto">Carregando o jogo…</p><i aria-hidden="true"></i>
+  </div>
+</div>
 <canvas id="cena" aria-label="Fazenda 3D — arraste para girar a câmera"></canvas>
+<output id="monitor-fps" hidden aria-label="Monitor de desempenho"></output>
 <div id="erro" class="oculto" role="alert"></div>
 
 <div id="inicio">
-  <div class="capa">
-    <h1 aria-label="Fazenda Feliz"><span>Fazenda</span> <strong>Feliz</strong><i data-arte="muda"></i></h1>
-    <button id="comecar" disabled class="primario"><i data-arte="jogar"></i><span id="jogar-texto">Jogar</span></button>
+  <main class="capa" aria-label="Menu principal">
+    <h1 class="marca-capa"><img src="/fazenda-feliz/marca/logo.webp" width="627" height="373" alt="Fazenda Feliz"></h1>
+    <div class="inicio-botoes">
+      <button id="comecar" disabled class="primario"><i data-arte="jogar"></i><span id="jogar-texto">Novo jogo</span></button>
+      <button id="inicio-novo" disabled class="madeira-capa oculto"><span aria-hidden="true">+</span>Novo jogo</button>
+      <button id="inicio-perfil" disabled class="madeira-capa"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-3a8 8 0 0 1 16 0v3Z"/></svg>Perfil</button>
+      <button id="inicio-config" disabled class="madeira-capa"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m10 2 4 0 .7 3 2 .9 2.8-1.5 2 3.5-2.2 2.1v2.6l2.2 2.1-2 3.5-2.8-1.5-2 .9-.7 3h-4l-.7-3-2-.9-2.8 1.5-2-3.5 2.2-2.1V10L2.5 7.9l2-3.5 2.8 1.5 2-.9Z"/><circle cx="12" cy="11.5" r="3.4" fill="#87502b"/></svg>Configurações</button>
+    </div>
+    <p id="resumo-save" class="oculto"></p>
     <div class="pwa-acoes">
       <button id="pwa-instalar" class="menu-botao oculto">Instalar jogo</button>
       <button id="pwa-tela-inicio" class="menu-botao oculto">Tela cheia</button>
     </div>
     <p id="pwa-ios" class="oculto">No Safari, toque em Compartilhar → Adicionar à Tela de Início.</p>
-    <p id="resumo-save" class="oculto"></p>
-  </div>
+    <small class="versao-capa">ALPHA 0.6.14</small>
+  </main>
 </div>
+<dialog id="inicio-confirmar" class="papel" aria-labelledby="inicio-confirmar-titulo">
+  <div class="menu-topo"><h2 id="inicio-confirmar-titulo">Começar uma nova fazenda?</h2><button id="inicio-cancelar" class="fechar" aria-label="Cancelar">×</button></div>
+  <p>Esta ação apaga a partida atual e seu backup local. Exporte seu progresso nas configurações antes de continuar.</p>
+  <div class="reset-botoes"><button id="inicio-voltar" class="menu-botao">Manter minha fazenda</button><button id="inicio-apagar" class="perigo">Apagar e recomeçar</button></div>
+  <p id="inicio-reset-status" role="status"></p>
+</dialog>
 
 <div id="controles" class="oculto">
   <header class="hud-topo">
     <!-- Topo Esquerdo: Nível/XP + Energia integrada + Moedas -->
     <div class="topo-esquerda">
-      <div class="perfil-flutuante">
+      <button type="button" id="abrir-perfil-hud" class="perfil-flutuante" aria-label="Abrir perfil do jogador" title="Meu perfil">
         <div class="avatar-fazendeiro" aria-hidden="true"></div>
         <div class="perfil-dados">
           <div class="perfil-linha">
@@ -57,7 +92,7 @@
             <span id="energia-valor">100%</span>
           </div>
         </div>
-      </div>
+      </button>
       <div class="saldo-flutuante" aria-label="Moedas">
         <i data-arte="moeda" aria-hidden="true"></i>
         <span id="moedas"></span>
@@ -90,6 +125,10 @@
     <div id="aviso-missao" class="oculto" role="status" aria-live="polite" aria-atomic="true">
       <span class="missao-selo" aria-hidden="true">✓</span>
       <div class="missao-textos"><strong>Missão concluída!</strong><b id="aviso-missao-nome"></b><small id="aviso-missao-recompensa"></small></div>
+    </div>
+    <div id="aviso-conquista" class="oculto" role="status" aria-live="polite" aria-atomic="true">
+      <span class="conquista-selo" aria-hidden="true">★</span>
+      <div class="missao-textos"><strong>Nova conquista!</strong><b id="aviso-conquista-nome"></b><small id="aviso-conquista-descricao"></small></div>
     </div>
   </div>
 
@@ -172,6 +211,7 @@
     <input type="range" id="volume-balada" min="0" max="100" step="5" aria-label="Volume da música da balada">
     <label for="qualidade-grafica">Qualidade gráfica</label>
     <select id="qualidade-grafica"><option value="auto">Automático</option><option value="baixo">Baixo</option><option value="medio">Médio</option><option value="alto">Alto</option></select>
+    <label id="monitor-fps-opcao"><input type="checkbox" id="mostrar-fps"> Mostrar FPS e desempenho</label>
     <button id="pwa-atualizar-menu" class="menu-botao oculto">Atualizar jogo</button>
     <button id="pwa-tela-menu" class="menu-botao oculto">Tela cheia</button>
     <button id="tentar-modelos" class="menu-botao oculto">Tentar carregar modelos 3D</button>
@@ -190,21 +230,42 @@
 </dialog>
 
 <dialog id="perfil-veu" class="papel" aria-labelledby="perfil-titulo">
-  <div class="menu-topo"><h2 id="perfil-titulo">Meu personagem</h2><button class="fechar" id="perfil-cancelar" aria-label="Cancelar">×</button></div>
+  <div class="menu-topo"><h2 id="perfil-titulo">Meu perfil</h2><button class="fechar" id="perfil-cancelar" aria-label="Cancelar">×</button></div>
   <form id="perfil-form" class="perfil-form">
-    <p>Escolha seu nome e estilo. Os moradores vão conhecer você pelo nome!</p>
-    <label>Nome <input id="perfil-nome" maxlength="24" required autocomplete="off" placeholder="Ex.: Riquefla"></label>
-    <label>Personagem <select id="perfil-avatar"><option value="menino">Menino</option><option value="menina">Menina</option></select></label>
-    <label>Estilo <select id="perfil-estilo"><option value="manter">Manter roupa atual</option><option value="rural">Fazendeiro</option><option value="casual">Casual</option><option value="rock">Rock / rockeira</option><option value="funk">Funkeiro / funkeira</option><option value="emo">Emo Dark</option></select></label>
-    <label>Cabelo <select id="perfil-cabelo"><option value="curto">Curto</option><option value="comprido">Comprido</option><option value="moicano">Moicano</option><option value="careca">Careca</option><option value="chanel">Chanel</option><option value="rabo">Rabo de cavalo</option></select></label>
-    <label>Cor do cabelo <input type="color" id="perfil-cor"></label>
-    <label>Chapéu <select id="perfil-chapeu"><option value="manter">Manter atual</option><option value="nenhum">Sem chapéu</option><option value="palha">Chapéu de palha</option><option value="gorro_emo">Gorro Emo</option><option value="bone_funk">Boné Funk</option></select></label>
-    <label>Cor da camisa <input type="color" id="perfil-camisa"></label>
-    <label>Cor da roupa <input type="color" id="perfil-roupa"></label>
-    <label>Cor do calçado <input type="color" id="perfil-bota"></label>
-    <label class="perfil-check"><input type="checkbox" id="perfil-brinco"> Brinco</label>
-    <label class="perfil-check"><input type="checkbox" id="perfil-oculos"> Óculos</label>
-    <label class="perfil-check"><input type="checkbox" id="perfil-tatuagem"> Tatuagem discreta</label>
+    <section class="perfil-capa" aria-live="polite">
+      <div class="perfil-capa-avatar" id="perfil-capa-avatar" aria-hidden="true">👨‍🌾</div>
+      <div class="perfil-capa-identidade"><small>SEU PERFIL</small><b id="perfil-capa-nome">Fazendeiro</b><span id="perfil-capa-meta">Fazendeiro · Nível 1</span></div>
+      <span id="perfil-capa-vip" class="vip-selo oculto">VIP</span>
+    </section>
+    <div id="perfil-estatisticas" class="perfil-estatisticas" aria-label="Estatísticas do jogador"></div>
+    <p>Personalize sua identidade. Os moradores vão conhecer você pelo nome e reconhecer seu estilo na vila.</p>
+    <section class="perfil-secao">
+      <header><b>Identidade</b><small>Como você será conhecido na Fazenda Feliz</small></header>
+      <div class="perfil-campos">
+        <label>Nome <input id="perfil-nome" maxlength="24" required autocomplete="off" placeholder="Ex.: Riquefla"></label>
+        <label>Personagem <select id="perfil-avatar"><option value="menino">Menino</option><option value="menina">Menina</option></select></label>
+      </div>
+    </section>
+    <section class="perfil-secao">
+      <header><b>Aparência</b><small>Escolha cabelo, roupas e cores</small></header>
+      <div class="perfil-campos">
+        <label>Estilo <select id="perfil-estilo"><option value="manter">Manter roupa atual</option><option value="rural">Fazendeiro</option><option value="casual">Casual</option><option value="rock">Rock / rockeira</option><option value="funk">Funkeiro / funkeira</option><option value="emo">Emo Dark</option></select></label>
+        <label>Cabelo <select id="perfil-cabelo"><option value="curto">Curto</option><option value="comprido">Comprido</option><option value="moicano">Moicano</option><option value="careca">Careca</option><option value="chanel">Chanel</option><option value="rabo">Rabo de cavalo</option></select></label>
+        <label>Cor do cabelo <input type="color" id="perfil-cor"></label>
+        <label>Chapéu <select id="perfil-chapeu"><option value="manter">Manter atual</option><option value="nenhum">Sem chapéu</option><option value="palha">Chapéu de palha</option><option value="gorro_emo">Gorro Emo</option><option value="bone_funk">Boné Funk</option></select></label>
+        <label>Cor da camisa <input type="color" id="perfil-camisa"></label>
+        <label>Cor da roupa <input type="color" id="perfil-roupa"></label>
+        <label>Cor do calçado <input type="color" id="perfil-bota"></label>
+      </div>
+    </section>
+    <section class="perfil-secao perfil-secao-acessorios">
+      <header><b>Acessórios</b><small>Detalhes opcionais do personagem</small></header>
+      <div class="perfil-campos perfil-campos-check">
+        <label class="perfil-check"><input type="checkbox" id="perfil-brinco"> Brinco</label>
+        <label class="perfil-check"><input type="checkbox" id="perfil-oculos"> Óculos</label>
+        <label class="perfil-check"><input type="checkbox" id="perfil-tatuagem"> Tatuagem discreta</label>
+      </div>
+    </section>
     <section class="perfil-vip" aria-labelledby="vip-titulo">
       <div class="perfil-vip-topo"><strong id="vip-titulo">Clube Fazenda Feliz</strong><span id="perfil-vip-selo" class="vip-selo oculto">VIP</span></div>
       <p>Emo Dark e Funk: 700 moedas cada ou grátis com VIP. Novos benefícios poderão ser incluídos.</p>
@@ -219,6 +280,7 @@
 </dialog>
 
 <aside id="pwa-aviso" class="oculto" aria-label="Atualização do jogo">
+  <span class="pwa-simbolo" aria-hidden="true">✓</span>
   <p id="pwa-status" role="status"></p>
   <button id="pwa-atualizar" class="menu-botao oculto">Atualizar jogo</button>
   <button id="pwa-depois" class="menu-botao" aria-label="Fechar aviso">✕</button>
