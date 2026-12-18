@@ -50,7 +50,7 @@
     @media(max-height:460px) and (orientation:landscape){#carregando .carregando-centro{gap:7px}#carregando img{width:min(220px,60vh)}}
     @media(prefers-reduced-motion:reduce){#carregando,#carregando progress::-webkit-progress-value{transition:none}#carregando i{animation:none}}
   </style>
-  <script type="module" crossorigin src="/fazenda-feliz/assets/index-D8XI2Nnj.js"></script>
+  <script type="module" crossorigin src="/fazenda-feliz/assets/index--xJ-1RtF.js"></script>
 </head>
 <body>
 <div id="carregando" aria-live="polite">
@@ -80,7 +80,7 @@
       <button id="pwa-tela-inicio" class="menu-botao oculto">Tela cheia</button>
     </div>
     <p id="pwa-ios" class="oculto">No Safari, toque em Compartilhar → Adicionar à Tela de Início.</p>
-    <small class="versao-capa">NEXUSTUDIO　·　ALPHA 0.6.14</small>
+    <small class="versao-capa">NEXUSTUDIO　·　VERSÃO 1.0.0</small>
   </main>
 </div>
 <dialog id="inicio-confirmar" class="papel" aria-labelledby="inicio-confirmar-titulo">
@@ -224,6 +224,12 @@
     <button class="menu-botao" id="editar-perfil">Meu perfil e personagem</button>
     <button class="menu-botao" id="rever-filme" hidden>Rever abertura</button>
     <button class="menu-botao" id="menu-som"></button>
+    <label for="volume-musica">Música de fundo</label>
+    <input type="range" id="volume-musica" min="0" max="100" step="1">
+    <label for="volume-ambiente">Natureza e clima</label>
+    <input type="range" id="volume-ambiente" min="0" max="100" step="1">
+    <label for="volume-efeitos">Animais e menu</label>
+    <input type="range" id="volume-efeitos" min="0" max="100" step="1">
     <label for="volume-balada">Volume da Balada K-Pop</label>
     <input type="range" id="volume-balada" min="0" max="100" step="5" aria-label="Volume da música da balada">
     <label for="qualidade-grafica">Qualidade gráfica</label>
